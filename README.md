@@ -2,9 +2,9 @@
 
 **From a Kaggle loan dataset to a calibrated probability of default, an 80% approval policy, explainable reason codes, a fairness audit, and a deployable Streamlit app.**
 
-[GitHub](https://github.com/Irfandroid/credit-risk-portfolio) · [Notebook](credit_risk_portfolio.ipynb) · [Streamlit app](app.py) · [Research notes](docs/research_notes.md) · [Metrics](reports/metrics.json)
+[Live demo](https://credit-risk-portfolio-ues2zbjnmvxszc9vzjjtzg.streamlit.app/) · [GitHub](https://github.com/Irfandroid/credit-risk-portfolio) · [Notebook](credit_risk_portfolio.ipynb) · [Streamlit app](app.py) · [Research notes](docs/research_notes.md) · [Metrics](reports/metrics.json)
 
-> **Status:** notebook and Streamlit app verified locally; the GitHub repository is live. The public Streamlit URL is pending a Streamlit Community Cloud sign-in; deployment steps are below.
+> **Status:** live on Streamlit Community Cloud. The app loads `models/scoring_parameters.json`, so it is independent of the host scikit-learn version.
 
 ![Streamlit app preview](reports/figures/app_preview.png)
 
@@ -69,6 +69,7 @@ credit-risk-portfolio/
 ├── models/
 │   ├── champion_logistic_pipeline.joblib
 │   ├── challenger_hgb_pipeline.joblib
+│   ├── scoring_parameters.json    # version-independent scorer used by the app
 │   └── metadata.json              # feature contract, threshold, grade edges, metrics
 ├── reports/
 │   ├── metrics.json
@@ -125,27 +126,24 @@ The tests check the feature contract, score monotonicity, grade assignment, inva
 
 ---
 
-## Deploy to Streamlit Community Cloud
+## Deployment
 
-1. Create a GitHub repository and push this folder (models and reports are small enough to commit).
-2. Go to [share.streamlit.io](https://share.streamlit.io/) and connect GitHub.
-3. Choose **New app** → repository → branch `main` → main file `app.py`.
-4. Deploy. No secrets are required; the app reads local model artifacts.
-
-```bash
-git init
-git add .
-git commit -m "Credit risk scorecard with Streamlit app"
-git branch -M main
-git remote add origin https://github.com/<your-user>/<repo>.git
-git push -u origin main
-```
-
-After deployment, replace this line in the README with the live URL:
+The app is live at:
 
 ```text
-Live demo: <your-streamlit-url>
+https://credit-risk-portfolio-ues2zbjnmvxszc9vzjjtzg.streamlit.app/
 ```
+
+It is connected to the GitHub repository, branch `main`, main file `app.py`. Pushing to `main` triggers a redeploy. The app needs no secrets or dataset download at runtime.
+
+To deploy a copy:
+
+1. Fork or clone the repository.
+2. Go to [share.streamlit.io](https://share.streamlit.io/) and connect GitHub.
+3. Choose **New app** → repository → branch `main` → main file `app.py`.
+4. Deploy.
+
+The app uses `models/scoring_parameters.json` (plain JSON: imputer medians, scaler statistics, one-hot categories, logistic coefficients). This avoids scikit-learn pickle incompatibility on the host; the notebook checks that the JSON scorer matches the fitted pipeline to within `1e-6`.
 
 ---
 
@@ -174,8 +172,8 @@ The full model card is in section 11 of the notebook.
 
 ## Engineering notes
 
-- Small, testable helpers in `app_utils.py`: feature builder, score mapping, grade assignment, reason codes.
-- Saved artifacts include the feature contract; `tests/test_app_utils.py` checks that the app and model agree.
+- Small, testable helpers in `app_utils.py`: feature builder, JSON scorer, score mapping, grade assignment, reason codes.
+- Saved artifacts include the feature contract; `tests/test_app_utils.py` checks that the JSON scorer matches the fitted pipeline and that the app/model feature order agrees.
 - The notebook uses fixed seeds, a documented data contract, and assertions for score monotonicity and reason-code arithmetic.
 - No secrets, no API keys, no personal data.
 - The app is a scoring demo, not a production credit engine.

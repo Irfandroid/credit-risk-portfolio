@@ -201,12 +201,17 @@ Results: age DI 0.961; no flag. The 55+ band has only 28 test applicants, so its
 
 ## 12. Deployment
 
-The app is a **Streamlit Community Cloud** target:
+The app is live on **Streamlit Community Cloud**:
 
-- `app.py` loads committed `models/` artifacts; it does not download the dataset at runtime.
+```text
+https://credit-risk-portfolio-ues2zbjnmvxszc9vzjjtzg.streamlit.app/
+```
+
+- `app.py` loads `models/scoring_parameters.json` and `models/metadata.json`; it does not download the dataset at runtime.
+- The JSON scorer exports imputer medians, scaler statistics, one-hot categories, logistic coefficients, and the intercept. The notebook asserts that JSON scoring matches the fitted sklearn pipeline to within `1e-6` on 200 test rows.
+- This avoids scikit-learn pickle incompatibility: Streamlit Cloud used Python 3.14 and a newer scikit-learn build, and the original HGB/SimpleImputer pickles did not unpickle cleanly. The app now depends only on pandas, NumPy, Streamlit, and Altair for scoring.
 - `app_utils.py` builds the same feature contract and generates reason codes.
-- `requirements.txt` includes Streamlit, Altair, scikit-learn, and joblib.
-- `tests/test_app_utils.py` checks the model/feature contract, score monotonicity, grade assignment, invalid inputs, artifact loading, and reason codes.
+- `tests/test_app_utils.py` checks the model/feature contract, JSON-vs-pipeline parity, score monotonicity, grade assignment, invalid inputs, and reason codes.
 
 The app is a scoring demo, not a production credit engine. A real deployment needs authentication, audit logging, model monitoring, human override, and a customer dispute process.
 

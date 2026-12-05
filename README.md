@@ -2,9 +2,9 @@
 
 **From a Kaggle loan dataset to a calibrated probability of default, an 80% approval policy, explainable reason codes, a fairness audit, and a deployable Streamlit app.**
 
-[Notebook](credit_risk_portfolio.ipynb) · [Streamlit app](app.py) · [Research notes](docs/research_notes.md) · [Metrics](reports/metrics.json)
+[GitHub](https://github.com/Irfandroid/credit-risk-portfolio) · [Notebook](credit_risk_portfolio.ipynb) · [Streamlit app](app.py) · [Research notes](docs/research_notes.md) · [Metrics](reports/metrics.json)
 
-> **Status:** notebook and Streamlit app verified locally. The public live URL is pending a GitHub + Streamlit Cloud account connection; deployment steps are below.
+> **Status:** notebook and Streamlit app verified locally; the GitHub repository is live. The public Streamlit URL is pending a Streamlit Community Cloud sign-in; deployment steps are below.
 
 ![Streamlit app preview](reports/figures/app_preview.png)
 

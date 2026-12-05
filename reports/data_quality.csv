@@ -1,0 +1,8 @@
+check,value
+raw rows,32581
+duplicate rows dropped,165
+invalid age rows dropped,5
+invalid employment length -> missing,737
+missing interest rate,3094
+missing employment length after cleaning,1624
+default rate after cleaning,21.9%

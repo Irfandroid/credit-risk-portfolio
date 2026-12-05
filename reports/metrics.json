@@ -1,0 +1,87 @@
+{
+  "dataset": {
+    "name": "Credit Risk Dataset",
+    "source": "Kaggle laotse/credit-risk-dataset",
+    "license": "CC0: Public Domain",
+    "rows": 32411,
+    "raw_columns": 12,
+    "default_rate": 0.21872203881398292
+  },
+  "split": {
+    "train": 19446,
+    "validation": 6482,
+    "test": 6483,
+    "random_state": 42
+  },
+  "champion": "Logistic (application)",
+  "challenger": "Gradient boosting (application)",
+  "cv_metrics": {
+    "Logistic (application)": {
+      "roc_auc": 0.8752317330789023,
+      "pr_auc": 0.7325275639518187,
+      "ks": 0.6211230533001442,
+      "brier": 0.10066084071540166,
+      "log_loss": 0.33494718896059855
+    },
+    "Gradient boosting (application)": {
+      "roc_auc": 0.9371906843445436,
+      "pr_auc": 0.8870911717414787,
+      "ks": 0.7264974500288467,
+      "brier": 0.05860559982030828,
+      "log_loss": 0.2086902231723062
+    }
+  },
+  "test_metrics": {
+    "Gradient boosting (application)": {
+      "roc_auc": 0.9419320344686912,
+      "pr_auc": 0.8912691261062682,
+      "ks": 0.7287243270487889,
+      "brier": 0.05754417132551743,
+      "log_loss": 0.20316519399014515
+    },
+    "Logistic (application)": {
+      "roc_auc": 0.8818813812538551,
+      "pr_auc": 0.7453972415279811,
+      "ks": 0.6263118249776878,
+      "brier": 0.09838459791263296,
+      "log_loss": 0.32798899337752685
+    }
+  },
+  "champion_test_95ci": {
+    "roc_auc": [
+      0.8717251198343429,
+      0.8933906107106205
+    ],
+    "ks": [
+      0.6068890423674008,
+      0.6534761957592522
+    ]
+  },
+  "policy": {
+    "target_approval_rate": 0.8,
+    "threshold": 0.411548723728179,
+    "approval_rate": 0.8098102730217492,
+    "bad_rate_approved": 0.09828571428571428,
+    "defaults_avoided_per_10k": 1391.331173839272,
+    "default_avoidance_rate": 0.6361071932299013,
+    "cost_ratio_default_to_rejected_good": 5.0,
+    "cost_per_applicant": 0.4490205151935832,
+    "approve_all_cost_per_applicant": 1.0936294925188956,
+    "reject_all_cost_per_applicant": 0.7812741014962209
+  },
+  "score_scale": {
+    "base_score": 600.0,
+    "base_odds_good_bad": 20.0,
+    "pdo": 20.0
+  },
+  "fairness": {
+    "age_disparate_impact_ratio": 0.9605978260869565,
+    "age_four_fifths_flag": false
+  },
+  "versions": {
+    "python": "3.12.10",
+    "pandas": "2.3.3",
+    "numpy": "2.3.4",
+    "scikit_learn": "1.7.2"
+  }
+}

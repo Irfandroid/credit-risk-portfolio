@@ -1,0 +1,111 @@
+{
+  "dataset": "Kaggle Credit Risk Dataset (laotse/credit-risk-dataset)",
+  "license": "CC0: Public Domain",
+  "champion": "Logistic (application)",
+  "challenger": "Gradient boosting (application)",
+  "numeric_features": [
+    "person_emp_length_clean",
+    "emp_length_missing",
+    "person_income_log",
+    "loan_amnt_log",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "prior_default"
+  ],
+  "categorical_features": [
+    "home_ownership",
+    "loan_intent",
+    "loan_grade"
+  ],
+  "model_features": [
+    "person_emp_length_clean",
+    "emp_length_missing",
+    "person_income_log",
+    "loan_amnt_log",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "prior_default",
+    "home_ownership",
+    "loan_intent",
+    "loan_grade"
+  ],
+  "category_options": {
+    "home_ownership": [
+      "MORTGAGE",
+      "OTHER",
+      "OWN",
+      "RENT"
+    ],
+    "loan_intent": [
+      "DEBTCONSOLIDATION",
+      "EDUCATION",
+      "HOMEIMPROVEMENT",
+      "MEDICAL",
+      "PERSONAL",
+      "VENTURE"
+    ],
+    "loan_grade": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ]
+  },
+  "target_approval_rate": 0.8,
+  "approval_threshold": 0.411548723728179,
+  "policy": {
+    "approval_rate": 0.8098102730217492,
+    "bad_rate_approved": 0.09828571428571428,
+    "default_avoidance_rate": 0.6361071932299013,
+    "approve_all_default_rate": 0.2187258985037791
+  },
+  "score_scale": {
+    "base_score": 600.0,
+    "base_odds_good_bad": 20.0,
+    "pdo": 20.0
+  },
+  "grade_edges": [
+    -1000000000.0,
+    0.02904237261290588,
+    0.06757284449074001,
+    0.14871956512885728,
+    0.396116291501405,
+    1000000000.0
+  ],
+  "grade_labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "metrics": {
+    "champion_test": {
+      "roc_auc": 0.8818813812538551,
+      "pr_auc": 0.7453972415279811,
+      "ks": 0.6263118249776878,
+      "brier": 0.09838459791263296,
+      "log_loss": 0.32798899337752685
+    },
+    "challenger_test": {
+      "roc_auc": 0.9419320344686912,
+      "pr_auc": 0.8912691261062682,
+      "ks": 0.7287243270487889,
+      "brier": 0.05754417132551743,
+      "log_loss": 0.20316519399014515
+    },
+    "champion_auc_95ci": [
+      0.8717251198343429,
+      0.8933906107106205
+    ],
+    "champion_ks_95ci": [
+      0.6068890423674008,
+      0.6534761957592522
+    ]
+  },
+  "training_rows": 19446,
+  "default_rate": 0.21872203881398292
+}

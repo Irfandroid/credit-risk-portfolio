@@ -38,11 +38,16 @@ def load_assets():
     metadata_path = MODEL_DIR / "metadata.json"
     champion_path = MODEL_DIR / "champion_logistic_pipeline.joblib"
     challenger_path = MODEL_DIR / "challenger_hgb_pipeline.joblib"
-    if not all(path.exists() for path in (metadata_path, champion_path, challenger_path)):
+    if not metadata_path.exists() or not champion_path.exists():
         return None, None, None
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     champion = joblib.load(champion_path)
-    challenger = joblib.load(challenger_path)
+    # The challenger is optional: HGB pickles are sensitive to the exact
+    # scikit-learn build on the host. The champion is the decision model.
+    try:
+        challenger = joblib.load(challenger_path) if challenger_path.exists() else None
+    except Exception:
+        challenger = None
     return metadata, champion, challenger
 
 
@@ -156,7 +161,9 @@ features = build_features(
 )
 
 champion_pd = float(champion.predict_proba(features)[0, 1])
-challenger_pd = float(challenger.predict_proba(features)[0, 1])
+challenger_pd = (
+    float(challenger.predict_proba(features)[0, 1]) if challenger is not None else None
+)
 score = float(pd_to_score([champion_pd])[0])
 grade = assign_grade(champion_pd, metadata["grade_edges"], metadata["grade_labels"])
 approved = champion_pd < threshold
@@ -247,7 +254,14 @@ with right:
     )
 
     with st.expander("Challenger model — benchmark only"):
-        st.metric("Challenger PD", f"{challenger_pd:.1%}")
+        if challenger_pd is not None:
+            st.metric("Challenger PD", f"{challenger_pd:.1%}")
+        else:
+            st.info(
+                "Live challenger scoring is unavailable in this environment "
+                "(the HGB pickle is sensitive to the host scikit-learn build). "
+                "The offline benchmark is still reported below."
+            )
         st.caption(
             f"Challenger AUC {challenger_metrics['roc_auc']:.3f} vs "
             f"{champion_metrics['roc_auc']:.3f}. It has no additive individual "

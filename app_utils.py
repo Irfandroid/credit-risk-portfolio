@@ -6,7 +6,9 @@ used by the notebook, and applies the saved logistic + HGB pipelines.
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -103,17 +105,64 @@ def assign_grade(pd_value: float, edges: list[float], labels: list[str]) -> str:
     return str(grade)
 
 
+def load_scoring_parameters(path: str | Path) -> dict:
+    """Load the version-independent logistic scorer exported by the notebook."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _feature_vector(parameters: dict, features: pd.DataFrame) -> np.ndarray:
+    """Mirror the notebook's imputation, scaling, and one-hot column order."""
+    row = features.iloc[0]
+    vector: list[float] = []
+
+    for feature, median, mean, scale in zip(
+        parameters["numeric_features"],
+        parameters["numeric_medians"],
+        parameters["numeric_means"],
+        parameters["numeric_scales"],
+    ):
+        value = row[feature]
+        value = median if pd.isna(value) else float(value)
+        vector.append((value - mean) / scale)
+
+    for feature, fill, categories, drop_index in zip(
+        parameters["categorical_features"],
+        parameters["categorical_fill_values"],
+        parameters["categories"],
+        parameters["drop_indices"],
+    ):
+        value = row[feature]
+        value = fill if pd.isna(value) else str(value)
+        for index, category in enumerate(categories):
+            if drop_index is not None and index == drop_index:
+                continue
+            vector.append(1.0 if value == category else 0.0)
+
+    values = np.asarray(vector, dtype=float)
+    if len(values) != len(parameters["feature_names"]):
+        raise ValueError("Feature vector does not match the exported scorer")
+    return values
+
+
+def score_pd(parameters: dict, features: pd.DataFrame) -> float:
+    """Score one applicant with the exported logistic parameters."""
+    vector = _feature_vector(parameters, features)
+    logit = parameters["intercept"] + float(
+        np.dot(vector, np.asarray(parameters["coefficients"], dtype=float))
+    )
+    probability = 1.0 / (1.0 + np.exp(-np.clip(logit, -40, 40)))
+    return float(probability)
+
+
 def top_contributions(
-    model,
+    parameters: dict,
     features: pd.DataFrame,
     k: int = 5,
 ) -> list[dict[str, Any]]:
     """Return the largest signed log-odds contributions for one applicant."""
-    preprocessor = model.named_steps["preprocessor"]
-    classifier = model.named_steps["classifier"]
-    transformed = preprocessor.transform(features[MODEL_FEATURES])[0]
-    contributions = transformed * classifier.coef_[0]
-    names = preprocessor.get_feature_names_out()
+    vector = _feature_vector(parameters, features)
+    contributions = vector * np.asarray(parameters["coefficients"], dtype=float)
+    names = parameters["feature_names"]
 
     rows = [
         {

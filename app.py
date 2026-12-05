@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import altair as alt
-import joblib
 import pandas as pd
 import streamlit as st
 
@@ -14,7 +13,9 @@ from app_utils import (
     assign_grade,
     build_features,
     format_currency,
+    load_scoring_parameters,
     pd_to_score,
+    score_pd,
     top_contributions,
 )
 
@@ -36,22 +37,15 @@ st.set_page_config(
 @st.cache_resource
 def load_assets():
     metadata_path = MODEL_DIR / "metadata.json"
-    champion_path = MODEL_DIR / "champion_logistic_pipeline.joblib"
-    challenger_path = MODEL_DIR / "challenger_hgb_pipeline.joblib"
-    if not metadata_path.exists() or not champion_path.exists():
-        return None, None, None
+    scoring_path = MODEL_DIR / "scoring_parameters.json"
+    if not metadata_path.exists() or not scoring_path.exists():
+        return None, None
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-    champion = joblib.load(champion_path)
-    # The challenger is optional: HGB pickles are sensitive to the exact
-    # scikit-learn build on the host. The champion is the decision model.
-    try:
-        challenger = joblib.load(challenger_path) if challenger_path.exists() else None
-    except Exception:
-        challenger = None
-    return metadata, champion, challenger
+    scoring_parameters = load_scoring_parameters(scoring_path)
+    return metadata, scoring_parameters
 
 
-metadata, champion, challenger = load_assets()
+metadata, scoring_parameters = load_assets()
 
 st.title("Credit Risk Scorecard")
 st.caption(
@@ -62,8 +56,7 @@ st.caption(
 if metadata is None:
     st.error(
         "Model artifacts are missing. Run `credit_risk_portfolio.ipynb` first; "
-        "it writes `models/champion_logistic_pipeline.joblib`, "
-        "`models/challenger_hgb_pipeline.joblib`, and `models/metadata.json`."
+        "it writes `models/scoring_parameters.json` and `models/metadata.json`."
     )
     st.stop()
 
@@ -160,10 +153,7 @@ features = build_features(
     loan_grade=loan_grade,
 )
 
-champion_pd = float(champion.predict_proba(features)[0, 1])
-challenger_pd = (
-    float(challenger.predict_proba(features)[0, 1]) if challenger is not None else None
-)
+champion_pd = score_pd(scoring_parameters, features)
 score = float(pd_to_score([champion_pd])[0])
 grade = assign_grade(champion_pd, metadata["grade_edges"], metadata["grade_labels"])
 approved = champion_pd < threshold
@@ -201,7 +191,7 @@ left, right = st.columns([1.35, 1])
 
 with left:
     st.subheader("Why this score")
-    reasons = top_contributions(champion, features, k=5)
+    reasons = top_contributions(scoring_parameters, features, k=5)
     if reasons:
         reasons_frame = pd.DataFrame(reasons)
         reasons_frame["direction"] = reasons_frame["contribution"].map(
@@ -254,18 +244,12 @@ with right:
     )
 
     with st.expander("Challenger model — benchmark only"):
-        if challenger_pd is not None:
-            st.metric("Challenger PD", f"{challenger_pd:.1%}")
-        else:
-            st.info(
-                "Live challenger scoring is unavailable in this environment "
-                "(the HGB pickle is sensitive to the host scikit-learn build). "
-                "The offline benchmark is still reported below."
-            )
+        st.metric("Challenger AUC", f"{challenger_metrics['roc_auc']:.3f}")
         st.caption(
             f"Challenger AUC {challenger_metrics['roc_auc']:.3f} vs "
-            f"{champion_metrics['roc_auc']:.3f}. It has no additive individual "
-            "reason codes, so it does not drive the decision."
+            f"{champion_metrics['roc_auc']:.3f} for the champion. The challenger "
+            "is a nonlinear benchmark; it has no additive individual reason codes, "
+            "so it does not drive the decision."
         )
 
 with st.expander("Model card and limitations"):

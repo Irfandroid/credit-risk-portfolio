@@ -1,0 +1,125 @@
+{
+  "numeric_features": [
+    "person_emp_length_clean",
+    "emp_length_missing",
+    "person_income_log",
+    "loan_amnt_log",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "prior_default"
+  ],
+  "numeric_medians": [
+    4.0,
+    0.0,
+    10.915106645867503,
+    8.987321812850125,
+    0.15,
+    4.0,
+    0.0
+  ],
+  "numeric_means": [
+    4.637508999280057,
+    0.05008742157770236,
+    10.926015305901755,
+    8.94159195390601,
+    0.17015941581816313,
+    5.801038774040934,
+    0.17587164455414994
+  ],
+  "numeric_scales": [
+    3.853360930747413,
+    0.21812535794217017,
+    0.5625331637896291,
+    0.7102957426056123,
+    0.10665573177463454,
+    4.053377394571904,
+    0.3807109260265178
+  ],
+  "categorical_features": [
+    "home_ownership",
+    "loan_intent",
+    "loan_grade"
+  ],
+  "categorical_fill_values": [
+    "RENT",
+    "EDUCATION",
+    "A"
+  ],
+  "categories": [
+    [
+      "MORTGAGE",
+      "OTHER",
+      "OWN",
+      "RENT"
+    ],
+    [
+      "DEBTCONSOLIDATION",
+      "EDUCATION",
+      "HOMEIMPROVEMENT",
+      "MEDICAL",
+      "PERSONAL",
+      "VENTURE"
+    ],
+    [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ]
+  ],
+  "drop_indices": [
+    0,
+    0,
+    0
+  ],
+  "feature_names": [
+    "person_emp_length_clean",
+    "emp_length_missing",
+    "person_income_log",
+    "loan_amnt_log",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "prior_default",
+    "home_ownership_OTHER",
+    "home_ownership_OWN",
+    "home_ownership_RENT",
+    "loan_intent_EDUCATION",
+    "loan_intent_HOMEIMPROVEMENT",
+    "loan_intent_MEDICAL",
+    "loan_intent_PERSONAL",
+    "loan_intent_VENTURE",
+    "loan_grade_B",
+    "loan_grade_C",
+    "loan_grade_D",
+    "loan_grade_E",
+    "loan_grade_F",
+    "loan_grade_G"
+  ],
+  "coefficients": [
+    -0.05818774149007603,
+    0.06126528017530797,
+    0.0383592265269381,
+    -0.8856921548693736,
+    1.578783557694119,
+    -0.005364244953376831,
+    0.008365962281140005,
+    0.431760873959407,
+    -1.7007118974942954,
+    0.7627217104476598,
+    -0.7816009489013654,
+    0.1260781931958504,
+    -0.12110958481505861,
+    -0.647363348147364,
+    -1.0360727589130092,
+    0.3373563152116313,
+    0.7009003313724499,
+    2.9000709169432293,
+    3.2906102999000515,
+    3.5620000492864796,
+    4.744757403958886
+  ],
+  "intercept": -2.4328548378303387
+}

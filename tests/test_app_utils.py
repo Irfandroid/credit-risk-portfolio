@@ -12,7 +12,9 @@ from app_utils import (
     MODEL_FEATURES,
     assign_grade,
     build_features,
+    load_scoring_parameters,
     pd_to_score,
+    score_pd,
     top_contributions,
 )
 
@@ -39,6 +41,7 @@ class TestAppUtils(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.metadata = json.loads((MODEL_DIR / "metadata.json").read_text(encoding="utf-8"))
+        cls.parameters = load_scoring_parameters(MODEL_DIR / "scoring_parameters.json")
         cls.champion = joblib.load(MODEL_DIR / "champion_logistic_pipeline.joblib")
 
     def test_feature_contract(self):
@@ -69,12 +72,18 @@ class TestAppUtils(unittest.TestCase):
         self.assertEqual(assign_grade(0.99, edges, labels), "E")
         self.assertEqual(assign_grade(float("nan"), edges, labels), "—")
 
-    def test_artifact_predicts_and_explains(self):
+    def test_json_scorer_matches_pipeline(self):
         features = make_application()
-        probability = float(self.champion.predict_proba(features)[0, 1])
+        json_probability = score_pd(self.parameters, features)
+        pipeline_probability = float(self.champion.predict_proba(features)[0, 1])
+        self.assertAlmostEqual(json_probability, pipeline_probability, places=6)
+
+    def test_scorer_predicts_and_explains(self):
+        features = make_application()
+        probability = score_pd(self.parameters, features)
         self.assertGreaterEqual(probability, 0.0)
         self.assertLessEqual(probability, 1.0)
-        reasons = top_contributions(self.champion, features, k=3)
+        reasons = top_contributions(self.parameters, features, k=3)
         self.assertIsInstance(reasons, list)
         for reason in reasons:
             self.assertIn("label", reason)
